@@ -21,7 +21,7 @@ External providers may generate, combine, distribute or commercialize products a
 ### Other external service providers
 
 - Ecosystems
-  - Trimple / [CenterPoint RTX](https://positioningservices.trimble.com/en/products/rtx)
+  - Trimble / [CenterPoint RTX](https://positioningservices.trimble.com/en/products/rtx)
   - NovAtel / [Hexagon TerraStar](https://novatel.com/products/gps-gnss-correction-services)
   - Topcon / [TopNETlive](https://www.topconpositioning.com/solutions/technology/infrastructure-software-and-services/gnss-correction-services)
 - Corrections only
