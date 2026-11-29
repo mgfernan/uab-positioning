@@ -1,0 +1,146 @@
+## Integrity and safety services
+
+Integrity is a measure of **how much you can trust** a positioning system's output and its ability to issue timely warnings when that output should not be used for safety-critical tasks (airplanes, rail, automotive).
+
+### Integrity concepts
+
+- **Alert Limit (AL)**: The maximum allowable position error before the system must trigger an alert.
+- **Protection Level (PL)**: A statistical bound on the position error calculated by the system to stay within the target integrity risk.
+- **Time to Alert (TTA)**: The maximum allowed time between a fault pushing the error past the alert limit and the user receiving a warning.
+- **Integrity Risk (IR)**: The probability that the actual position error exceeds the alert limit without a warning being issued
+
+:::{.notes}
+Positioning Error (PE) is not the same as Protection Level (PL). PE is the actual error, which is unknown to the receiver, while PL is a calculated bound based on system assumptions and measurements.
+:::
+
+### Integrity service design: requirements
+
+- **Specify integrity risk:**
+  - Example: a risk per hour of $IR\le 10^{-7}$ per hour means a probability no greater than $10^{-7}$ of a hazardous and **unalerted** error within one hour of operation. This is equivalent to $99.99999\%$ integrity.
+- **What constitutes a hazardous misleading position?:** (the following are requirements from the application, not from the receiver's observed accuracy)
+   - Define the **alert limit (AL)**. "*How large an error can be tolerated?*", e.g., $VAL=40\,\mathrm{m}$ for vertical guidance.
+   - **Time to alert (TTA):** "*How quickly must the user be warned?*", e.g., $TTA=10\,\mathrm{s}$ for vertical guidance.
+
+### Integrity service design: nominal errors
+
+- **Quantify nominal errors**:  e.g., satellite clock and ephemeris errors, ionospheric and tropospheric delays, etc.
+   - This drives the monitoring design and protection-level computation.
+   - Combined uncertainty (e.g. $\sigma$) and the risk allocation contribute to the **protection level (PL)**; the application defines the alert limit.
+
+
+```{python}
+import numpy as np
+import scipy.stats as stats
+import matplotlib.pyplot as plt
+
+# Given parameters
+sigma = 5
+threshold = 10
+
+# Calculate the probability: P(|X| > threshold) = 2 * P(X < -threshold)
+# Since mean is 0
+prob_exceed = 2 * stats.norm.cdf(-threshold, loc=0, scale=sigma)
+integrity = 1 - prob_exceed
+
+# Create a visualization of the probability density function and shaded tails
+x = np.linspace(-4*sigma, 4*sigma, 1000)
+y = stats.norm.pdf(x, loc=0, scale=sigma)
+
+plt.figure(figsize=(12, 4))
+plt.plot(x, y, label=fr'Gaussian PDF ($\sigma$={sigma})', color='blue')
+
+# Shade the tails where the error exceeds the threshold
+plt.fill_between(x, y, where=(x >= threshold), color='red', alpha=0.5, label=f'Exceeds +threshold (+{threshold})')
+plt.fill_between(x, y, where=(x <= -threshold), color='red', alpha=0.5, label=f'Exceeds -threshold (-{threshold})')
+
+# Add the calculated stats as text inside the graph (using raw formatting to support LaTeX)
+info_text =  f'Probability of Exceedance: {prob_exceed:.7f}\nProbability within threshold: {integrity * 100.0:.7f}%'
+plt.text(-20, 0.075, info_text, fontsize=11, bbox=dict(boxstyle='round', facecolor='white', alpha=0.8, edgecolor='gray'))
+
+plt.title('Gaussian Error Distribution and Shaded Exceedance Tails')
+plt.xlabel('Error Value')
+plt.ylabel('Probability Density')
+plt.ylim(0, 0.10)
+plt.legend(loc='upper right')
+plt.grid(True, linestyle=':', alpha=0.6)
+plt.show()
+```
+
+### Integrity service design: faults
+
+- Larger errors that occur occasionally (e.g., satellite clock or ephemeris failure, ionospheric anomalies, receiver faults,...).
+  - For each fault case, specify its possible effect, assumed occurrence probability or bound, and how the system detects it within the required time (i.e. TTA).
+
+### Integrity service design: system bounds
+
+```{python}
+#| echo: false
+#| output: false
+from scipy.stats import norm
+
+hourly_risk = 1e-7
+nominal_hourly_risk = hourly_risk / 2
+fault_hourly_risk = hourly_risk - nominal_hourly_risk
+decisions_per_hour = 3600
+alert_limit = 40
+time_to_alert = 10
+nominal_sigma = 5
+fault_bias = 5
+fault_sigma = 6
+
+nominal_decision_risk = nominal_hourly_risk / decisions_per_hour
+fault_decision_risk = fault_hourly_risk / decisions_per_hour
+nominal_k = norm.isf(nominal_decision_risk / 2)
+fault_k = norm.isf(fault_decision_risk / 2)
+nominal_bound = nominal_k * nominal_sigma
+fault_bound = fault_bias + fault_k * fault_sigma
+vpl = max(nominal_bound, fault_bound)
+```
+
+| Step | Illustrative vertical-guidance example |
+|---|---|
+| **Integrity risk** | $IR\le$ `{python} f"{hourly_risk:.0e}"` per hour; </br>nominal allocation $IR_{\mathrm{nom}}=$ `{python} f"{nominal_hourly_risk:.0e}"` per hour; </br>fault allocation $IR_{\mathrm{fault}}=$ `{python} f"{fault_hourly_risk:.0e}"` per hour. |
+| **Alert limit and time** | $VAL=$ `{python} alert_limit` m; $TTA=$ `{python} time_to_alert` s. |
+| **Per-decision budgets** | With $N=$ `{python} decisions_per_hour` decisions per hour, $p_i=IR_i/N$: </br>$p_{\mathrm{nom}}=$ `{python} f"{nominal_decision_risk:.2e}"`; $p_{\mathrm{fault}}=$ `{python} f"{fault_decision_risk:.2e}"`. |
+| **Multipliers** | For $Z\sim\mathcal{N}(0,1)$, $P(\lvert Z\rvert>K_i)=p_i$: </br>$K_{\mathrm{nom}}\approx$ `{python} f"{nominal_k:.3f}"`; $K_{\mathrm{fault}}\approx$ `{python} f"{fault_k:.3f}"`. |
+| **Nominal uncertainty** | **Service**-provided measurement uncertainty and satellite geometry give $\sigma_{V,\mathrm{nom}}=$ `{python} nominal_sigma` m. |
+| **Nominal bound** | $V_{\mathrm{nom}}=K_{\mathrm{nom}}\sigma_{V,\mathrm{nom}}=$ `{python} f"{nominal_bound:.1f}"` m. |
+| **Fault uncertainty** | **Service** and receiver provided maximum absolute bias $b_{\mathrm{fault}}=$ `{python} fault_bias` m and uncertainty bound $\sigma_{V,\mathrm{fault}}=$ `{python} fault_sigma` m. |
+| **Fault bound** | $V_{\mathrm{fault}}=b_{\mathrm{fault}}+K_{\mathrm{fault}}\sigma_{V,\mathrm{fault}}=$ `{python} f"{fault_bound:.1f}"` m. |
+| **Protection level** | $VPL=\max(V_{\mathrm{nom}},V_{\mathrm{fault}})=$ `{python} f"{vpl:.1f}"` m. |
+| **Decision** | `{python} "VPL ≤ VAL: available, subject to integrity checks" if vpl <= alert_limit else "VPL > VAL: unavailable"` for this geometry. |
+
+::: {.notes}
+The risk allocation is conservative and does not require independent decisions. The fault bound covers all modeled fault cases together; validating the hourly risk also requires coverage between decisions and during the alert delay.
+:::
+
+### How SBAS provides integrity?
+
+![](assets/figures/session_5__added_value_services/sbas_architecture.svg){fig-align="center"}
+
+### How receiver algorithms provide integrity?
+
+- With \acr{RAIM}
+  - From all satellite measurements, select a subset of measurements and compute a position solution
+  - Pick another subset of measurements and compute a second position solution
+  - Compare the two solutions to see if they are consistent with each other
+  - If the solutions are inconsistent, raise an alert to the user (fault detection)
+  - If the solutions are consistent, receiver noise is the dispersion of the solutions
+  - Note: RAIM is a **receiver algorithm** (service independent) that uses redundant measurements to detect faults, but it does not provide integrity for all fault cases.
+
+### The Stanford Integrity diagram
+
+[Is a diagram for *postmortem* analysis that compares **position error** with the **protection level** and **alert limit** to show whether a navigation system’s performance is safe, misleading, hazardous, or unavailable.]{style="font-size: 0.8em;"}
+
+::: {.columns}
+
+::: {.column}
+![](assets/figures/session_5__added_value_services/stanford_diagram.svg){fig-align="center"}
+:::
+
+::: {.column}
+![source: Navipedia/gAGE-UPC](assets/figures/session_5__added_value_services/Stanford_ESA_Fig_1.gif){fig-align="center" width="80%"}
+:::
+
+:::
+

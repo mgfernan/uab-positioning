@@ -1,0 +1,31 @@
+## Assisted GNSS
+
+Improves Time To First Fix (TTFF) and positioning performance by providing GNSS receivers with additional information of:
+
+- **Assistance data**, such as satellite ephemerides, almanac data, and ionospheric corrections.
+- **Receiver a-priori information**, such as the receiver's approximate location and time.
+
+Benefits of A-GNSS:
+
+- No need to wait to decode the full navigation message $\Rightarrow$ faster \acr{TTFF}
+- Better a-priori $\Rightarrow$ improves convergence time
+
+### Protocol stack
+
+- "How to deliver assistance data to the receiver?"
+  - \acr{SUPL} is a standard way to exchange location-related messages between a device and a server over an IP data connection. Those messages can include GNSS assistance data.
+  - \acr{LPP}: a positioning protocol that can carry the assistance messages using [3GPP](https://www.etsi.org/deliver/etsi_ts/136300_136399/136305/17.03.00_60/ts_136305v170300p.pdf) cellular networks. Additional messages not limited to A-GNSS are available as well (accurate products, integrity, etc.)
+
+
+### Commercial services
+
+| Provider | Offering | Public pricing |
+|----------|----------|----------------|
+| **Nordic Semiconductor** | [nRF Cloud Location Services](https://nrfcloud.nordicsemi.com/location-services/) provides A-GNSS and predictive GNSS, alongside Wi-Fi and cellular location. | Around $0.001 per A-GNSS request. [Pricing](https://nrfcloud.nordicsemi.com/pricing/) |
+| **u-blox** | [AssistNow](https://www.u-blox.com/en/product/assistnow) offers **Predictive Orbits** and **Live Orbits** for supported u-blox receivers. | Pay-as-you-go or bundled pricing plans. [Pricing](https://portal.thingstream.io/pricing/laas/assistnow) |
+| **FastGPS** | [FastGPS A-GNSS API](https://fastgps.ai/products) offers A-GNSS and predicted ephemerides | [Pricing](https://fastgps.ai/pricing) |
+| **Quectel** | [Quectel A-GNSS](https://quectel.com/content/uploads/2024/02/Quectel_LC79DA_AGNSS_Application_Note_V1.0-2.pdf) provides assistance data for supported modules. | n/a |
+| **HERE** | [HERE GNSS Data API](https://docs.here.com/positioning/docs/here-gnss-data-api-v2) provides real-time A-GNSS and predicted satellite navigation models through an API. | n/a |
+| **Comtech** | [GNSS Assistance Data Feeds](https://comtech.com/capability/gnss-data-feed/) provide real-time and predicted satellite data for positioning applications, including network-assisted positioning. | n/a |
+
+- Galileo \acr{RedCED} is a free A‑GNSS-like aid to faster acquisition, but more precisely it’s a broadcast navigation-message feature that supports faster standalone GNSS

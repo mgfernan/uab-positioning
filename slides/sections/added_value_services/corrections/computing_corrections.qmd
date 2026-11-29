@@ -1,0 +1,88 @@
+## How are corrections generated?
+
+- Orbit and clock corrections
+- Atmospheric corrections
+  - Ionosphere
+  - Troposphere
+
+### Orbit corrections: problem statement
+
+- Problem statement (further details in Section 3.5.13.5 of @RTCM_10403_3):
+$$
+\Tiny
+\mathbf{x}_{corrected} = \mathbf{x}_{broadcast} - \delta \mathbf{x}
+$$
+
+- RTCM Messages provide the following information
+  - Reference epoch: $t_0$ (GPS time)
+  - Orbit correction at ref. epoch: $\delta \mathbf{O}(t_0) = \delta O_{radial}, \delta O_{along}, \delta O_{cross}$
+  - Time derivative of orbit correction: $\dot{\delta \mathbf{O}} = \dot{\delta O}_{radial}, \dot{\delta O}_{along}, \dot{\delta O}_{cross}$
+
+- The orbit correction ($\delta \mathbf{x}(t)$) needs to be transformed from the satellite frame ($\delta \mathbf{O}$) to the ECEF frame using the rotation matrix $\delta \mathbf{e}$, derived from the broadcast ephemeris.
+
+$$
+\tiny
+\delta \mathbf{x}(t) = \delta \mathbf{e}(t) \cdot \left( \underbrace{\delta \mathbf{O}(t_0) + \dot{\delta \mathbf{O}} (t - t_0)}_{\delta \mathbf{O}(t)} \right)
+$$
+
+### Clock corrections: problem statement
+
+- Similar idea to orbit corrections, but simpler: the clock correction is a scalar offset applied to the broadcast clock value.
+- RTCM Messages 1057, 1063 provide the following information:
+  - Reference epoch: $t_0$ (GPS time)
+  - Clock correction polinomial coefficients: $\delta C_i,\ i\in{0, 1, 2}$
+- The clock correction at any time $t$ is then given by
+$$
+\delta C(t) = \delta C_0 + \delta C_1 (t - t_0) + \delta C_2 (t - t_0)^2
+$$
+
+- Then, the corrected clock value is simply:
+
+$$
+C_{corrected}(t) = C_{broadcast}(t) - \frac{\delta C(t)}{c}
+$$
+
+### Global network: satellite orbits and clocks
+
+- Both orbit and clock corrections require a global network of reference stations and a processing centre to estimate the corrections. Example: \acr{GSS} for the Galileo system.
+
+![source: EC](assets/figures/galileo_ground_stations.png){fig-align="center"}
+
+### Global network: satellite orbits and clocks
+
+- Solution of **inverse problem**:
+  - Example: \acr{GSS}, which have known coordinates, collect code and carrier-phase observations from many satellites.
+  - Satellite position a-priori: from broadcast ephemerides
+  - Motion model: orbit dynamics
+- Solve for both orbits, clocks and signal biases.
+- All this process is done in **real-time**
+- Other analysis centers (e.g. IGS) use [global network of reference stations](https://network.igs.org/):
+  - Provide corrections in post-processing (e.g. files with precise orbits and clocks, i.e. SP3 files)
+  - Real-time corrections in RTCM message format ([IGS NTRIP server](https://products.igs-ip.net/)). [Multiple stream types available](https://igs.org/rts/products/).
+
+### Regional network: ionosphere corrections
+
+- Provision of high accuracy ionospheric corrections (i.e. \acr{STEC} values)
+- Needs a highly dense network of reference stations to estimate the ionospheric delay along each receiver-satellite ray path.
+- Usage of dual-frequency code and carrier-phase measurements to isolate the dispersive ionospheric delay (i.e. geometry or ionosphere combination)
+- Delivery of corrections to end user:
+  - Gridded ionosphere maps (like e.g. Galileo EGNOS and Galileo HAS Service Level 2)
+  - Spherical harmonics coefficients (like e.g. IGS-SSR VTEC)
+  - Slant Total Electron Content (STEC) corrections for each satellite (custom RTCM messages)
+
+### Regional network: ionospheric corrections (cont'd)
+
+![](assets/figures/session_5__added_value_services/ionosphere-corrections-network.svg){fig-align="center"}
+
+
+:::{.notes}
+- Network estimate: combine many ray paths across a regional reference-station network to estimate a spatial/temporal ionosphere model or local STEC corrections; account for phase ambiguities, code noise, elevation angle and changing satellite geometry.
+- User prediction: interpolate/model the ionosphere at the user's location and satellite pierce point, then map the estimate to the user's signal path.
+:::
+
+### Regional network: troposphere prediction
+
+- Estimate Wet \acr{ZTD}, and optionally horizontal gradients at reference stations
+- Spatial model: fit/interpolate regional station estimates and map zenith delay to the user's satellite elevation angle.
+- User correction delivery: corrections usually consist on residuals relative to a background model.
+- Short spatial correlation: higher terrain/weather variation forces increased density of reference stations.

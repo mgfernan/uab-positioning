@@ -11,6 +11,8 @@ acronyms:
       longname: Angle of Arrival
     - shortname: AWGN
       longname: Additive White Gaussian Noise
+    - shortname: A-GNSS
+      longname: Assisted GNSS
     - shortname: BDGIM
       longname: BeiDou Global Ionosphere Model
     - shortname: BOC
@@ -23,6 +25,8 @@ acronyms:
       longname: Code Division Multiple Access
     - shortname: CHIMERA
       longname: Chips-Message Robust Authentication
+    - shortname: CLAS
+      longname: Centimeter Level Augmentation Service
     - shortname: C/N0
       longname: Carrier-to-Noise Density Ratio
     - shortname: CTP
@@ -97,6 +101,8 @@ acronyms:
       longname: Linear Feedback Shift Register
     - shortname: LORAN
       longname: Long Range Navigation
+    - shortname: LPP
+      longname: LTE Positioning Protocol
     - shortname: MCS
       longname: Master Control Station
     - shortname: MEO
@@ -131,6 +137,10 @@ acronyms:
       longname: Position, Velocity and Time
     - shortname: QZSS
       longname: Quasi-Zenith Satellite System
+    - shortname: RAIM
+      longname: Receiver Autonomous Integrity Monitoring
+    - shortname: RedCED
+      longname: Reduced Clock and Ephemeris Data
     - shortname: RHCP
       longname: Right-Hand Circular Polarization
     - shortname: RTCM
@@ -155,6 +165,10 @@ acronyms:
       longname: Single Point Positioning
     - shortname: SSR
       longname: Space State Representation
+    - shortname: STEC
+      longname: Slant Total Electron Content
+    - shortname: SUPL
+      longname: Secure User Plane Location
     - shortname: TEC
       longname: Total Electron Content
     - shortname: TESLA
@@ -179,6 +193,8 @@ acronyms:
       longname: Wide Area Augmentation System
     - shortname: WGS84
       longname: World Geodetic System 1984
+    - shortname: ZTD
+      longname: Zenith Total Delay
 ---
 
 ### Acronyms {.compact-acronyms .scrollable}

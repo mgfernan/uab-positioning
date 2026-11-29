@@ -1,0 +1,82 @@
+## Definitions and service architecture
+
+- A capability built on GNSS signals, measurements or infrastructure that improves a user-relevant property beyond the basic positioning, navigation and timing service.
+  - *Augmentation* (or *added value*) because it supplies information that improves or monitors the basic solution
+  - *Service* because it is the user-facing capability and performance commitment
+
+```{mermaid}
+%%| fig-cap: "Service dimensions"
+%%{init: {"flowchart": {"nodeSpacing": 15, "rankSpacing": 15, "padding": 20, "subGraphTitleMargin": {"top": 0, "bottom": 0}, "htmlLabels": true}, "themeVariables": {"fontSize": "24px"}}}%%
+flowchart LR
+
+  subgraph one[" "]
+    direction TB
+    A([Accuracy])
+    B([Integrity])
+    C([Authentication])
+  end
+
+  subgraph two[" "]
+    direction TB
+    D([Availability])
+    E([Continuity])
+    G([Latency])
+  end
+
+  classDef metric fill:#f4f7fb,stroke:#64748b,stroke-width:1.5px,color:#1e293b,font-size:24px
+  classDef box fill:transparent,stroke:transparent
+  class A,B,C,D,E,G metric
+  class one,two box
+```
+
+### Business behind added value services
+
+![Market revenue of GNSS products and services](assets/figures/market_revenue.png){fig-align="center"}
+
+- Revenues in GNSS are concentrated in the **added value services** segment (rather than hardware)
+- Mostly based in subscription services, which is attractive for investors because of the recurring revenue stream.
+
+### Service architecture
+
+Implemented as a **service architecture** with three layers:
+
+1. **Data layer**: The raw GNSS data and information.
+2. **Processing layer**: The algorithms and methods to process the data.
+3. **Service layer**: The user-facing capabilities and performance commitments.
+
+### Challenges in providing added value services
+
+**Data layer**
+
+- The service provider must have a **network of reference stations** to collect GNSS data and estimate the corrections.
+- **Network density** can be critical for some services, e.g., [ionospheric corrections](#ionosphere-error-daily-variation).
+- **Data quality**: not all GNSS receivers are equal
+
+**Processing layer**:
+
+- Workflow pipeline must be robust and redundant to provide a reliable and uninterrupted service.
+
+::: {.notes}
+- Density in network of reference stations is critical for atmospheric correctations because the atmosphere is highly variable in space and time.
+- Data quality is not only antenna but also signals to track
+:::
+
+
+<!--
+### Positioning error budget revisited
+
+
+::: {.columns}
+
+::: {.column width="70%"}
+![Positioning error model](assets/figures/error_sources.svg){fig-align="center" height="300px"}
+:::
+
+::: {.column width="30%"}
+- Two positioning techniques to improve positioning
+  - \acr{PPP} $\rightarrow$ requires \acr{SSR} corrections
+  - \acr{RTK} $\rightarrow$ requires \acr{OSR} corrections (i.e. observables)
+:::
+
+:::
+-->

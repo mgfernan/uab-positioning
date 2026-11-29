@@ -1,20 +1,22 @@
 # Added value services {.session-marker}
 
+- Corrections and High Accuracy Services
+- Authentication
+- Integrity
+- Assisted GNSS
+- External services
 
-## Session map: 120 minutes
+{{< include slides/sections/added_value_services/definitions_and_motivation.qmd >}}
 
-{{< include slides/sections/added_value_services/services__definitions.qmd >}}
+{{< include slides/sections/added_value_services/corrections/computing_corrections.qmd >}}
 
-{{< include slides/sections/added_value_services/computing_corrections.qmd >}}
-
-{{< include slides/sections/added_value_services/services__gnss_provided.qmd >}}
-
-{{< include slides/sections/added_value_services/services__high_accuracy.qmd >}}
+{{< include slides/sections/added_value_services/high_accuracy_services.qmd >}}
 
 {{< include slides/sections/added_value_services/authentication.qmd >}}
 
-{{< include slides/sections/added_value_services/services__precise_products.qmd >}}
+{{< include slides/sections/added_value_services/integrity.qmd >}}
 
-{{< include slides/sections/added_value_services/services__integrity.qmd >}}
+{{< include slides/sections/added_value_services/a-gnss.qmd >}}
 
-{{< include slides/sections/added_value_services/services__externally_provided.qmd >}}
+{{< include slides/sections/added_value_services/external_services.qmd >}}
+
